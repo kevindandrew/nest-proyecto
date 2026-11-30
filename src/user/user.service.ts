@@ -35,6 +35,9 @@ export class UserService {
       omit: { password: true, activo: true },
     });
   }
+  async findByEmail(email: string) {
+    return this.prisma.user.findUnique({ where: { email } });
+  }
 
   update(id: number, data: UpdateUserDto) {
     return this.prisma.user.update({
@@ -52,7 +55,11 @@ export class UserService {
     });
   }
 
-  deleteGozu(id: number) {
+  async deleteGozu(id: number) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user || user.role == 'ADMIN') {
+      console.log('ESTE USUARIO NO SE PUEDE ELIMINAR X Q ES UN ADMINISTRADOR');
+    }
     return this.prisma.user.delete({
       where: { id },
     });

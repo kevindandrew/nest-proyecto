@@ -12,8 +12,6 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
   @HttpCode(201)
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);

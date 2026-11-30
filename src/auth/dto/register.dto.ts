@@ -25,9 +25,4 @@ export class RegisterDto {
   @IsNotEmpty()
   @MinLength(6)
   password!: string;
-
-  @ApiPropertyOptional({ enum: Role, example: Role.USER })
-  @IsOptional()
-  @IsEnum(Role)
-  role?: Role;
 }

@@ -2,25 +2,24 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Role } from '../generated/prisma/enums.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UserService } from '../user/user.service.js';
+import { Role } from '../generated/prisma/enums.js';
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly userService: UserService) {}
 
   async register(data: RegisterDto) {
-    const passwordHash = await bcrypt.hash(data.password, 10);
-    return this.prisma.user.create({
-      data: { ...data, password: passwordHash },
-      select: { id: true, email: true, role: true, name: true },
+    return this.userService.create({
+      email: data.email,
+      name: data.name,
+      password: data.password,
     });
   }
 
   async login(data: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: data.email },
-    });
+    const user = await this.userService.findByEmail(data.email);
 
     if (!user || !(await bcrypt.compare(data.password, user.password))) {
       throw new UnauthorizedException('Credenciales inválidas');
