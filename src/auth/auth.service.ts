@@ -6,6 +6,9 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { UserService } from '../user/user.service.js';
 import { Role } from '../generated/prisma/enums.js';
+import { UpdatePostDto } from '../post/dto/update-post.dto.js';
+import { UpdateUserDto } from '../user/dto/update-user.dto.js';
+import { updateProfileDto } from './dto/updateProfile.dto.js';
 @Injectable()
 export class AuthService {
   constructor(private readonly userService: UserService) {}
@@ -30,5 +33,17 @@ export class AuthService {
       { expiresIn: '8h' },
     );
     return { token };
+  }
+
+  async profile(data: { id: string; name: string; role: Role; email: string }) {
+    return {
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      role: data.role,
+    };
+  }
+  async update(updateProfileDto: updateProfileDto, id: number) {
+    return this.userService.update(id, updateProfileDto);
   }
 }

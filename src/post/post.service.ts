@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -49,6 +53,18 @@ export class PostService {
   remove(id: number) {
     return this.prisma.post.delete({
       where: { id },
+    });
+  }
+  async updateMypost(idPost: number, data: UpdatePostDto, idUser: number) {
+    const post = await this.prisma.post.findUnique({ where: { id: idPost } });
+    if (post?.authorId !== idUser) {
+      throw new ForbiddenException(
+        'no tienes permiso para actualizar este post x q no es tuyo',
+      );
+    }
+    return this.prisma.post.update({
+      where: { id: idPost },
+      data,
     });
   }
 }
