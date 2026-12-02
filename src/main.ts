@@ -3,6 +3,8 @@ import { AppModule, ObserveInstrument } from './app.module.js';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
+import { LoggingInterceptor } from './common/logging.interceptor.js';
+import { TransformInterceptor } from './common/transform.interceptor.js';
 import 'dotenv/config';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -17,6 +19,10 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new PrismaExceptionFilter());
 
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new TransformInterceptor(),
+  );
   const config = new DocumentBuilder()
     .setTitle('API Kevin')
     .setDescription('Una api de usuarios y posts')
