@@ -9,9 +9,18 @@ import { Role } from '../generated/prisma/enums.js';
 import { UpdatePostDto } from '../post/dto/update-post.dto.js';
 import { UpdateUserDto } from '../user/dto/update-user.dto.js';
 import { updateProfileDto } from './dto/updateProfile.dto.js';
+import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class AuthService {
-  constructor(private readonly userService: UserService) {}
+  private readonly jwtSecret: string;
+  constructor(
+    private readonly userService: UserService,
+    private readonly configService: ConfigService,
+  ) {
+    this.jwtSecret = this.configService.getOrThrow<string>('JWT_SECRET', {
+      infer: true,
+    });
+  }
 
   async register(data: RegisterDto) {
     return this.userService.create({
@@ -29,7 +38,7 @@ export class AuthService {
     }
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, name: user.name },
-      process.env.JWT_SECRET as string,
+      this.jwtSecret,
       { expiresIn: '8h' },
     );
     return { token };
